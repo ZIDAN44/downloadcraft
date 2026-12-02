@@ -44,6 +44,13 @@ use theme::Tokens;
 pub use updates::{UpdateCheck, UpdateChoice, UpdateState};
 use widgets::Kind;
 
+/// Whether a pass's events say the window's colours may have changed: the OS's light/dark
+/// preference moved (the Craft fork's `Event::SystemTheme`, egui PATCHES E33), or a window that was
+/// in the background has come back, where the preference can have changed unseen.
+fn os_theme_may_have_changed(events: &[egui::Event]) -> bool {
+    events.iter().any(|e| matches!(e, egui::Event::SystemTheme(_) | egui::Event::WindowFocused(true)))
+}
+
 /// What the platform does for the UI.
 pub trait Services {
     /// A folder chosen by the user, starting at `start`.
@@ -193,6 +200,30 @@ impl DownloadApp {
         self.dialog = Some(Dialog::Settings(dialogs::SettingsForm::new(&self.session.prefs)));
     }
 
+    /// Whether this window's colours follow the OS: not forced with `--light`/`--dark`, and the
+    /// theme saved or being picked in Settings is System.
+    fn follows_system_theme(&self) -> bool {
+        if self.force_dark.is_some() {
+            return false;
+        }
+        let theme = match &self.dialog {
+            Some(Dialog::Settings(f)) => f.theme,
+            _ => self.session.prefs.theme,
+        };
+        theme == Theme::System
+    }
+
+    /// Follow the OS's light/dark preference without waiting for the next incidental repaint.
+    ///
+    /// An idle window draws no frames, so `ctx.system_theme()` alone left a System window in the
+    /// colours it last drew in until something else asked for a frame. The Craft fork reports the
+    /// change as `Event::SystemTheme` (egui PATCHES E33), so a frame is asked for when one arrives.
+    fn follow_system_theme(&self, ctx: &egui::Context) {
+        if self.follows_system_theme() && ctx.input(|i| os_theme_may_have_changed(&i.events)) {
+            ctx.request_repaint();
+        }
+    }
+
     /// The theme in force: `--light`/`--dark`, else the one being picked in Settings, else the
     /// saved one (System following the system).
     fn tokens(&mut self, ctx: &egui::Context) -> Tokens {
@@ -222,6 +253,7 @@ impl DownloadApp {
             _ => self.session.prefs.language.clone(),
         };
         i18n::set_current(i18n::Lang::from_pref(&language));
+        self.follow_system_theme(&ctx);
         let t = self.tokens(&ctx);
         self.shortcuts(&ctx);
         self.look_for_files(&ctx);

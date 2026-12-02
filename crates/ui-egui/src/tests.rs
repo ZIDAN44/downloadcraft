@@ -35,6 +35,39 @@ pub(crate) fn sample() -> Session {
 }
 
 #[test]
+fn an_os_theme_change_is_a_reason_to_draw_again() {
+    use crate::os_theme_may_have_changed;
+    // The Craft fork's Event::SystemTheme (egui PATCHES E33) is the change notice; without it a
+    // System window kept the colours it last drew in until something else asked for a frame.
+    assert!(os_theme_may_have_changed(&[egui::Event::SystemTheme(egui::Theme::Dark)]));
+    assert!(os_theme_may_have_changed(&[egui::Event::SystemTheme(egui::Theme::Light)]));
+    // A window coming back from the background can have missed a change while it was away.
+    assert!(os_theme_may_have_changed(&[egui::Event::WindowFocused(true)]));
+    assert!(!os_theme_may_have_changed(&[egui::Event::WindowFocused(false)]), "losing focus is not a colour change");
+    assert!(!os_theme_may_have_changed(&[egui::Event::Text("a".into())]), "typing is handled by the frame it is in");
+    assert!(!os_theme_may_have_changed(&[]));
+}
+
+#[test]
+fn only_a_window_following_the_system_redraws_for_the_os_theme() {
+    let app = |pref: &str, force: Option<bool>| {
+        let mut app = DownloadApp::new(Session::new(), Box::new(NoServices));
+        app.run("prefs.theme", json!({ "theme": pref }));
+        app.force_dark = force;
+        app
+    };
+    assert!(app("system", None).follows_system_theme());
+    assert!(!app("dark", None).follows_system_theme(), "a Dark window has nothing to follow");
+    assert!(!app("light", None).follows_system_theme());
+    assert!(!app("system", Some(true)).follows_system_theme(), "--dark overrides the saved theme");
+    assert!(!app("system", Some(false)).follows_system_theme(), "--light overrides the saved theme");
+    // The theme being picked in Settings decides too, before it is saved.
+    let mut choosing = app("dark", None);
+    choosing.run("prefs.theme", json!({ "theme": "system" }));
+    choosing.open_settings();
+    assert!(choosing.follows_system_theme(), "Settings on System follows the OS before Save");
+}
+#[test]
 fn draws_every_state_in_light_and_dark() {
     for dark in [false, true] {
         let ctx = egui::Context::default();
@@ -162,7 +195,7 @@ pub(crate) fn add_torrent(s: &mut Session) {
         peer_limit: 200,
         peers: vec![Peer {
             address: "203.0.113.7:51413".into(),
-            connection: "µTP".into(),
+            connection: "ÃƒÆ’Ã¢â‚¬Å¡Ãƒâ€šÃ‚ÂµTP".into(),
             client: "Transmission 4.1".into(),
             down_speed: 800_000,
             up_speed: 1_000,
