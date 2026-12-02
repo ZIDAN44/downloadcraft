@@ -282,9 +282,9 @@ dependencies = [
 
 [[package]]
 name = "async-executor"
-version = "1.14.0"
+version = "1.14.1"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "c96bf972d85afc50bf5ab8fe2d54d1586b4e0b46c97c50a0c9e71e2f7bcd812a"
+checksum = "f426a31126c735126297bc5ea7a521263c9faff4f63ca415267ee625651c4f37"
 dependencies = [
  "async-task",
  "concurrent-queue",
@@ -1201,7 +1201,7 @@ checksum = "75b325c5dbd37f80359721ad39aca5a29fb04c89279657cffdda8736d0c0b9d2"
 
 [[package]]
 name = "downloadcraft"
-version = "0.4.0"
+version = "0.4.1"
 dependencies = [
  "dirs",
  "downloadcraft-engine",
@@ -1221,7 +1221,7 @@ dependencies = [
 
 [[package]]
 name = "downloadcraft-cli"
-version = "0.4.0"
+version = "0.4.1"
 dependencies = [
  "downloadcraft-engine",
  "downloadcraft-net",
@@ -1231,7 +1231,7 @@ dependencies = [
 
 [[package]]
 name = "downloadcraft-engine"
-version = "0.4.0"
+version = "0.4.1"
 dependencies = [
  "downloadcraft-model",
  "log",
@@ -1242,7 +1242,7 @@ dependencies = [
 
 [[package]]
 name = "downloadcraft-model"
-version = "0.4.0"
+version = "0.4.1"
 dependencies = [
  "serde",
  "serde_json",
@@ -1250,7 +1250,7 @@ dependencies = [
 
 [[package]]
 name = "downloadcraft-net"
-version = "0.4.0"
+version = "0.4.1"
 dependencies = [
  "anyhow",
  "downloadcraft-model",
@@ -1270,7 +1270,7 @@ dependencies = [
 
 [[package]]
 name = "downloadcraft-ui-egui"
-version = "0.4.0"
+version = "0.4.1"
 dependencies = [
  "downloadcraft-engine",
  "egui",
@@ -1655,9 +1655,9 @@ checksum = "aa9a19cbb55df58761df49b23516a86d432839add4af60fc256da840f66ed35b"
 
 [[package]]
 name = "form_urlencoded"
-version = "1.2.2"
+version = "1.2.3"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "cb4cb245038516f5f85277875cdaa4f7d2c9a0fa0468de06ed190163b1581fcf"
+checksum = "afa489199eaffb1211795df1c6236ce1ad0d41a6fa45250add73e3b02420f06e"
 dependencies = [
  "percent-encoding",
 ]
@@ -5480,9 +5480,9 @@ dependencies = [
 
 [[package]]
 name = "url"
-version = "2.5.8"
+version = "2.5.9"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "ff67a8a4397373c3ef660812acab3268222035010ab8680ec4215f38ba3d0eed"
+checksum = "f00cd2407bb42c0ef17be88d4cf020f5cceffd121665bac9b8b9493a369b3b1a"
 dependencies = [
  "form_urlencoded",
  "idna",
@@ -6431,7 +6431,7 @@ checksum = "e450f9b2ed1dff33c94c12589a87338689467b9c4f5d8a5710bd09a847d2c8a7"
 
 [[package]]
 name = "xtask"
-version = "0.4.0"
+version = "0.4.1"
 dependencies = [
  "png",
  "serde_json",

@@ -16,7 +16,7 @@ the next build, so no two different builds share a version.
 |---|---|
 | Crates | 4 libraries, 2 apps and xtask |
 | Commands | 27 (`downloadcraft-cli commands`) |
-| Tests | 134: unit tests, a local HTTP server for downloads on one or many connections and for the updater, and headless frames of the window |
+| Tests | 140: unit tests, a local HTTP server for downloads on one or many connections and for the updater, and headless frames of the window |
 | Platforms | Windows, macOS, Linux (and FreeBSD packages) |
 
 ## Milestones
@@ -50,6 +50,18 @@ the next build, so no two different builds share a version.
    a details pane with the server's response headers, and SHA-256 checks after download.
 
 ## Progress log
+
+- **2026-12-02** — **v0.4.1**: the two workflows that had never passed now do.
+  - `deny` failed every week: `url` 2.5.8 carried RUSTSEC-2026-0592 (a stack overflow on nested
+    `blob:` URLs), and `async-executor` 1.14.0 was yanked. Both move on (`url` 2.5.9,
+    `async-executor` 1.14.1); `cargo deny check` is green on advisories, bans, licences and sources.
+  - `fuzz` failed at its first target every week: `cargo fuzz` builds for the target it was itself
+    built for, and the installed one is a musl build, whose static libc the address sanitizer
+    can't link. The run now names the runner's own target (`x86_64-unknown-linux-gnu`).
+  - `cargo xtask fuzz` checks every target has its source, a seed and a dictionary libFuzzer can
+    read; `cargo xtask locks` checks `fuzz/Cargo.lock` builds the versions `Cargo.lock` does.
+    Both join `cargo xtask ci`. The fuzz lock, stale since v0.2 and missing the torrent stack
+    entirely, is brought up to the app's versions (`locks --update`).
 
 - **2026-10-27** — **v0.1**: the workspace (model, network, engine and egui crates, the desktop app,
   the CLI and xtask); HTTP(S) downloads that resume with byte ranges; a queue; the server's file

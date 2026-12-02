@@ -3,8 +3,10 @@
 //! Pure Rust (std, serde_json, png). External tools (`cargo`, `git`) run through
 //! `std::process::Command`.
 
+mod fuzz;
 mod ico;
 mod icons;
+mod locks;
 mod sizes;
 mod version;
 
@@ -17,11 +19,14 @@ const USAGE: &str = "\
 usage: cargo xtask <command>
 
 commands:
-  ci       fmt --check, sizes, clippy -D warnings, tests, layers, assets, wasm (stops at the first failure)
+  ci       fmt --check, sizes, clippy -D warnings, tests, layers, assets, fuzz, locks, wasm
+           (stops at the first failure)
   layers   enforce the crate layering (docs/architecture.md)
   assets   check that every asset file is attributed in ATTRIBUTION.md
   sizes    files stay under 1000 lines and folders under 16 Rust files (xtask/sizes.txt holds
            what was over then, which may shrink but never grow); `sizes --update` lowers it
+  fuzz     every fuzz target has its source, at least one seed and a readable dictionary
+  locks    fuzz/Cargo.lock builds the versions Cargo.lock does; `locks --update` moves it to them
   wasm     cargo check --target wasm32-unknown-unknown for the portable crates (model, engine)
   icons    render the app icon into assets/app-icon/ (PNGs, SVG, .ico, .icns)
   ico      pack PNGs into a Windows .ico: ico <out.ico> <in.png>…
@@ -179,6 +184,8 @@ fn cmd_ci() -> Result<(), String> {
     run(test, "cargo test")?;
     cmd_layers()?;
     cmd_assets()?;
+    fuzz::run(&root())?;
+    locks::run(&root(), &[])?;
     cmd_wasm()
 }
 
@@ -188,6 +195,8 @@ fn main() -> ExitCode {
         Some("ci") => cmd_ci(),
         Some("layers") => cmd_layers(),
         Some("assets") => cmd_assets(),
+        Some("fuzz") => fuzz::run(&root()),
+        Some("locks") => locks::run(&root(), &args.iter().skip(1).map(String::as_str).collect::<Vec<_>>()),
         Some("sizes") => sizes::run(&root(), &args.iter().skip(1).map(String::as_str).collect::<Vec<_>>()),
         Some("wasm") => cmd_wasm(),
         Some("icons") => icons::run(&root()),

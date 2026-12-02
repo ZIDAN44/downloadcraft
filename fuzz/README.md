@@ -26,6 +26,27 @@ cargo +nightly fuzz run -O names corpus/names seeds/names -- -dict=dicts/names.d
 `seeds/` holds one hand-written valid input per target and `dicts/` the format's keywords, both to
 get the fuzzer going quickly. `corpus/` and `artifacts/` stay out of Git.
 
+On Linux CI the address sanitizer can't link a statically linked libc, so the runner's own target is
+named: `cargo +nightly fuzz run -O --target x86_64-unknown-linux-gnu …`.
+
+## Adding a target
+
+1. List it in `fuzz/Cargo.toml` and write its source in `fuzz_targets/<target>.rs`. When that
+   folder is full, put the source in a subfolder named for its role (for example
+   `fuzz_targets/torrent/`).
+2. Add at least one seed file in `seeds/<target>/`.
+3. Add a dictionary in `dicts/<target>.dict`. libFuzzer stops at a dictionary that's missing or
+   unreadable.
+4. Run `cargo xtask fuzz` (part of `cargo xtask ci`). It checks all three, and that the dictionary
+   is one libFuzzer can read.
+
+## The fuzz workspace's dependencies
+
+`fuzz/Cargo.lock` is a lock of its own, so an update to the main `Cargo.lock` doesn't touch it:
+left behind, the weekly run would fuzz dependencies older than the ones DownloadCraft ships. Every
+package both name stays at a version the main lock has; `cargo xtask locks` (part of
+`cargo xtask ci`) fails while they differ, and `cargo xtask locks --update` moves them.
+
 ## When it finds a crash
 
 The input that caused it is saved in `artifacts/<target>/`.

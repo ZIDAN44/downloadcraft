@@ -131,8 +131,12 @@ A download manager that crashes loses hours of downloading. **This outranks feat
 
 ## Quality gates
 
-Run `cargo xtask ci` before every commit (formatting, clippy, tests, layers, assets, sizes, wasm).
-Commit after every piece of work that builds.
+Run `cargo xtask ci` before every commit (formatting, clippy, tests, layers, assets, sizes, fuzz,
+locks, wasm). Commit after every piece of work that builds.
+`cargo xtask fuzz` checks every fuzz target has its seeds and a readable dictionary, and
+`cargo xtask locks` that `fuzz/Cargo.lock` builds the versions `Cargo.lock` does (`locks --update`
+moves it). `cargo deny check` (the `deny` workflow) is not part of `ci`: run it when a dependency
+moves.
 
 ## Running and looking at the app
 
