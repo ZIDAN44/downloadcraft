@@ -21,9 +21,9 @@ egui = { workspace = true }
 serde_json = { workspace = true }
 log = { workspace = true }
 # The system's Downloads folder and where the list is kept.
-dirs = "6"
+dirs = "7"
 # The folder picker.
-rfd = "0.17"
+rfd = "0.18"
 # Open finished files and folders with the system's default app.
 open = "5"
 # Decodes the window icon (assets/app-icon).
