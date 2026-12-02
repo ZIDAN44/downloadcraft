@@ -18,6 +18,13 @@ concurrency:
   cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 jobs:
+  # The shared gate builds from Cargo.lock but doesn't check where the git dependencies come
+  # from. DownloadCraft patches in two (storytold/egui and storytold/winit), so this fails the
+  # push when either moves to a source other than github.com/storytold, when a .cargo/config
+  # replaces a source, or when Cargo.lock is out of date. release.yml runs the same job.
+  git-sources:
+    uses: storytold/craft-common-actions/.github/workflows/git-sources.yml@main
+
   gate:
     # Tracks @main so suite-wide CI fixes reach every app without a PR in each repository.
     uses: storytold/craft-common-actions/.github/workflows/gate.yml@main
