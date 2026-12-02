@@ -65,7 +65,7 @@ the next build, so no two different builds share a version.
   - `cargo xtask stats` prints the files, lines and tests each crate holds, and `stats --exact`
     asks the test harness, so the Headline numbers above are measured rather than remembered.
   - `cargo xtask ci` runs its steps by name and prints one summary of what passed, failed and was
-    skipped.
+    skipped, and clippy takes `--keep-going` so one pass reports every crate's lints.
 
 - **2026-10-27** — **v0.1**: the workspace (model, network, engine and egui crates, the desktop app,
   the CLI and xtask); HTTP(S) downloads that resume with byte ranges; a queue; the server's file
