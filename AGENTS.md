@@ -135,7 +135,8 @@ Run `cargo xtask ci` before every commit (formatting, clippy, tests, layers, ass
 locks, wasm). Commit after every piece of work that builds.
 `cargo xtask fuzz` checks every fuzz target has its seeds and a readable dictionary, and
 `cargo xtask locks` that `fuzz/Cargo.lock` builds the versions `Cargo.lock` does (`locks --update`
-moves it). `cargo xtask stats --exact` prints the files, lines and tests each crate holds: the
+moves it). The gate runs its steps by name and ends with one summary of what passed, failed and
+was skipped. `cargo xtask stats --exact` prints the files, lines and tests each crate holds: the
 Headline numbers in `ROADMAP.md` come from it, so measure them rather than carry an old figure on.
 `cargo deny check` (the `deny` workflow) is not part of `ci`: run it when a dependency moves.
 

@@ -21,7 +21,7 @@ usage: cargo xtask <command>
 
 commands:
   ci       fmt --check, sizes, clippy -D warnings, tests, layers, assets, fuzz, locks, wasm
-           (stops at the first failure)
+           (stops at the first failure and summarises what passed, failed and was skipped)
   layers   enforce the crate layering (docs/architecture.md)
   assets   check that every asset file is attributed in ATTRIBUTION.md
   sizes    files stay under 1000 lines and folders under 16 Rust files (xtask/sizes.txt holds
@@ -175,21 +175,59 @@ fn cmd_wasm() -> Result<(), String> {
 }
 
 fn cmd_ci() -> Result<(), String> {
-    let mut fmt = cargo();
-    fmt.args(["fmt", "--all", "--", "--check"]);
-    run(fmt, "cargo fmt --check")?;
-    sizes::run(&root(), &[])?;
-    let mut clippy = cargo();
-    clippy.args(["clippy", "--workspace", "--all-targets", "--", "-D", "warnings"]);
-    run(clippy, "cargo clippy -D warnings")?;
-    let mut test = cargo();
-    test.args(["test", "--workspace"]);
-    run(test, "cargo test")?;
-    cmd_layers()?;
-    cmd_assets()?;
-    fuzz::run(&root())?;
-    locks::run(&root(), &[])?;
-    cmd_wasm()
+    type Step = (&'static str, Box<dyn Fn() -> Result<(), String>>);
+    let steps: Vec<Step> = vec![
+        (
+            "fmt",
+            Box::new(|| {
+                let mut c = cargo();
+                c.args(["fmt", "--all", "--", "--check"]);
+                run(c, "cargo fmt --all -- --check")
+            }),
+        ),
+        ("sizes", Box::new(|| sizes::run(&root(), &[]))),
+        (
+            "clippy",
+            Box::new(|| {
+                let mut c = cargo();
+                c.args(["clippy", "--workspace", "--all-targets", "--", "-D", "warnings"]);
+                run(c, "cargo clippy --workspace --all-targets -- -D warnings")
+            }),
+        ),
+        (
+            "tests",
+            Box::new(|| {
+                let mut c = cargo();
+                c.args(["test", "--workspace"]);
+                run(c, "cargo test --workspace")
+            }),
+        ),
+        ("layers", Box::new(cmd_layers)),
+        ("assets", Box::new(cmd_assets)),
+        ("fuzz", Box::new(|| fuzz::run(&root()))),
+        ("locks", Box::new(|| locks::run(&root(), &[]))),
+        ("wasm", Box::new(cmd_wasm)),
+    ];
+    // Every step, then one summary: a failure names what passed, what failed and what was skipped,
+    // rather than leaving the reader to work it out from the last line of the log.
+    let mut done = Vec::new();
+    for (name, f) in &steps {
+        eprintln!("\n=== ci: {name} ===");
+        if let Err(e) = f() {
+            println!("\nCI summary:");
+            for d in &done {
+                println!("  ok    {d}");
+            }
+            println!("  FAIL  {name}: {e}");
+            for (n, _) in steps.iter().skip(done.len() + 1) {
+                println!("  skip  {n}");
+            }
+            return Err(format!("ci failed at `{name}`"));
+        }
+        done.push(*name);
+    }
+    println!("\nCI summary: all {} steps passed ({})", done.len(), done.join(", "));
+    Ok(())
 }
 
 fn main() -> ExitCode {
