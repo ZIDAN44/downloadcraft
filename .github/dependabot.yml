@@ -1,0 +1,36 @@
+# Dependabot: keeps the crates and the GitHub Actions up to date, from GridCraft's copy.
+#
+# One grouped pull request a day per ecosystem, rather than one per crate: DownloadCraft pulls in
+# a large tree through librqbit and the egui forks, and a PR for each of them would bury every
+# other change.
+#
+# Cargo.lock is the main workspace's only. The fuzz workspace has a lock of its own which
+# `cargo xtask locks` keeps in step (`locks --update`), so a dependency moving here is what
+# moves it; updating `fuzz/Cargo.lock` on its own would fail `cargo xtask ci`.
+version: 2
+updates:
+  - package-ecosystem: "cargo"
+    directory: "/"
+    schedule:
+      interval: "daily"
+      time: "06:00"
+      timezone: "Asia/Dhaka"
+    groups:
+      cargo-dependencies:
+        patterns:
+          - "*"
+    commit-message:
+      prefix: "chore(deps)"
+
+  - package-ecosystem: "github-actions"
+    directory: "/"
+    schedule:
+      interval: "daily"
+      time: "06:00"
+      timezone: "Asia/Dhaka"
+    groups:
+      actions:
+        patterns:
+          - "*"
+    commit-message:
+      prefix: "ci(deps)"
