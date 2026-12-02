@@ -179,3 +179,4 @@ on its own thread, and the window (`crates/ui-egui`) only calls commands. Read
 MIT OR Apache-2.0, at your choice. DownloadCraft is a clean-room project: it's built from the
 published specifications and from public behaviour, never from another download manager's code,
 and every asset is original (the icons are drawn in code). See [ATTRIBUTION.md](ATTRIBUTION.md).
+<!-- probe -->
