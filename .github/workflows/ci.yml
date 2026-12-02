@@ -1,4 +1,4 @@
-name: ci
+name: CI
 
 # Quality gates for every push to main and every pull request: rustfmt, clippy (-D warnings),
 # tests, asset attribution, crate layering and the wasm32 check — `cargo xtask ci`, through the
