@@ -8,6 +8,7 @@ mod ico;
 mod icons;
 mod locks;
 mod sizes;
+mod stats;
 mod version;
 
 use std::path::{Path, PathBuf};
@@ -27,6 +28,8 @@ commands:
            what was over then, which may shrink but never grow); `sizes --update` lowers it
   fuzz     every fuzz target has its source, at least one seed and a readable dictionary
   locks    fuzz/Cargo.lock builds the versions Cargo.lock does; `locks --update` moves it to them
+  stats    tests and lines of Rust per crate (what the ROADMAP's Headline numbers count);
+           `stats --exact` asks the test harness instead of reading the sources
   wasm     cargo check --target wasm32-unknown-unknown for the portable crates (model, engine)
   icons    render the app icon into assets/app-icon/ (PNGs, SVG, .ico, .icns)
   ico      pack PNGs into a Windows .ico: ico <out.ico> <in.png>…
@@ -197,6 +200,7 @@ fn main() -> ExitCode {
         Some("assets") => cmd_assets(),
         Some("fuzz") => fuzz::run(&root()),
         Some("locks") => locks::run(&root(), &args.iter().skip(1).map(String::as_str).collect::<Vec<_>>()),
+        Some("stats") => stats::run(&root(), &args.iter().skip(1).map(String::as_str).collect::<Vec<_>>()),
         Some("sizes") => sizes::run(&root(), &args.iter().skip(1).map(String::as_str).collect::<Vec<_>>()),
         Some("wasm") => cmd_wasm(),
         Some("icons") => icons::run(&root()),
