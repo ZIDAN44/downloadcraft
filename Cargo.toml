@@ -46,11 +46,11 @@ opt-level = 2
 opt-level = 3
 lto = "thin"
 
-# egui 0.37 and winit 0.30.13 as the Craft apps build them: storytold's forks, at the revisions
-# the suite moved to in wordcraft 27efb34a (egui 07c20531, winit 0dfcec0e) — WordCraft, DeckCraft
-# and PhotoCraft build egui there, PdfCraft, WordCraft and DeckCraft build winit there. The apps
-# repin at different moments (GridCraft is still on egui b9770908), so take the newest the suite
-# is on and bump this with them; each fix is listed in the fork's PATCHES.md.
+# egui 0.37 and winit 0.30.13 as the Craft apps build them: storytold's forks. egui is 07c20531,
+# which WordCraft, DeckCraft, PhotoCraft and MailCraft build; winit is 0a5c0995, which MailCraft
+# moved to in a2a493cc. The apps repin at different moments (GridCraft is still on egui b9770908),
+# so take the newest the suite is on and bump this with them; each fix is listed in the fork's
+# PATCHES.md.
 [patch.crates-io]
 ecolor = { git = "https://github.com/storytold/egui.git", rev = "07c20531f89717e461c0f387dd1f9649553f9321" }
 emath = { git = "https://github.com/storytold/egui.git", rev = "07c20531f89717e461c0f387dd1f9649553f9321" }
@@ -61,4 +61,4 @@ egui-winit = { git = "https://github.com/storytold/egui.git", rev = "07c20531f89
 egui-wgpu = { git = "https://github.com/storytold/egui.git", rev = "07c20531f89717e461c0f387dd1f9649553f9321" }
 egui_glow = { git = "https://github.com/storytold/egui.git", rev = "07c20531f89717e461c0f387dd1f9649553f9321" }
 eframe = { git = "https://github.com/storytold/egui.git", rev = "07c20531f89717e461c0f387dd1f9649553f9321" }
-winit = { git = "https://github.com/storytold/winit.git", rev = "0dfcec0eb62fda5904137a63a6dd0c3d83295f45" }
+winit = { git = "https://github.com/storytold/winit.git", rev = "0a5c099553bbfd2d0eb650eae817f2d7462a1e8d" }
